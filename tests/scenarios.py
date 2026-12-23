@@ -233,6 +233,8 @@ def scenario_a_boot():
         check_run(vm, "unlocked with the TPM2", "journalctl -b -o cat -u 'systemd-cryptsetup@*'", "(?i)tpm2")
         check_run(vm, "volume key pinned", "grep -c 'fixate-volume-key=[0-9a-f]\\{64\\}' /proc/cmdline", "^1$")
         check_run(vm, "everything is signed", "sbctl verify 2>&1; ! sbctl verify 2>&1 | grep -i 'not signed'", "is signed")
+        check_run(vm, "default video player", "for type in mp4 x-matroska webm; do runuser -u tester -- env "
+                  "XDG_CURRENT_DESKTOP=GNOME gio mime video/$type | sed -n 1p; done", r"(.*Showtime\.desktop\s+){2}.*Showtime")
         check_run(vm, "lockdown", "cat /sys/kernel/security/lockdown", r"\[integrity\]")
         time.sleep(15)
         vm.screenshot(vm.dir / "greeter.png")

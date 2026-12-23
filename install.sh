@@ -50,7 +50,7 @@ BASE_PACKAGES=(
   gnome-text-editor gnome-tweaks gnome-user-docs gnome-user-share gnome-weather grilo-plugins gvfs
   gvfs-afc gvfs-dnssd gvfs-goa gvfs-gphoto2 gvfs-mtp gvfs-nfs gvfs-onedrive gvfs-smb gvfs-wsdd
   loupe malcontent nautilus noto-fonts-cjk oo7 orca papers papirus-icon-theme resources rygel
-  seahorse simple-scan snapshot sushi ttf-nerd-fonts-symbols xdg-desktop-portal-gnome yelp
+  seahorse showtime simple-scan snapshot sushi ttf-nerd-fonts-symbols xdg-desktop-portal-gnome yelp
 )
 
 # Optional dependencies: installed too, but recorded as dependencies.

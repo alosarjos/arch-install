@@ -1,16 +1,17 @@
 # arch-install — `curl | bash` Arch installer that reproduces the system setup of the author’s PC
 
-## Current state (2026-12-23)
+## Current state (2026-12-24)
 - **Finished and tested in VMs; never run on real hardware.** `install.sh` is one self-contained file. The user uploads it
   to a public URL and runs `curl -fsSL <url>/install.sh | bash` from the Arch ISO, booted in UEFI mode.
 - Own git repo, branch `main`, no remote. `build/` (ISO and package cache, 4.4 GB, only to repeat the tests) and `data/` are
   gitignored. `data/` is needed by the tests (`host-explicit.txt`, `inventory.txt`) and holds the original plan (`plan.md`).
-- Final run of every check, on the committed `install.sh`:
+- Last results. `showtime` (GNOME's video player, not on this PC) was added after the full run: A, B and the static checks
+  were repeated with it; `a-finish` and `c` were not, as only the package list changed:
 
 | Check | Result |
 |---|---|
 | `a-install` + `a-boot` (NVMe, TPM2, Setup Mode, all groups) | 0 failures: Secure Boot on, TPM2 + PIN, key pinned, LTS boots |
-| Settings of VM A against `tests/expected.tsv`, both directions | 208 rows of 208, 0 failures |
+| Settings of VM A against `tests/expected.tsv`, both directions | 209 rows of 209, 0 failures |
 | `a-finish` (another board that keeps old KEK/db, new TPM) | 0 failures |
 | `b-install` + `b-boot` (virtio, no TPM, French, German keymap, second disk) | 0 failures |
 | `c` (4 wrong names, Ctrl+C at 4 questions, 13 truncated downloads) | 0 failures, disk checksum unchanged |
@@ -48,7 +49,7 @@ Progress: `build/vm/<name>/console.log`.
 - The `volume-key` record exists in `/run/log/systemd/tpm2-measure.log` after a passphrase boot too, so one run of
   `arch-install-finish` enrolls the TPM2 and pins the key.
 - OVMF deletes the NVRAM entry of the installed system if QEMU gets a `bootindex`, so the harness uses `BootNext`.
-- About this PC, not changed: no video player without `cine` (left out of the installer); kmscon 11 will ignore
+- About this PC, not changed: `cine` is its only video player (the installer has `showtime` instead); kmscon 11 will ignore
   `kmscon.conf`; the `-.slice.d` drop-in works around systemd#43174; `/etc/udev/hwdb.bin` and the empty `/etc/xml/catalog`
   are leftovers. `system/etc-audit` is wrong in two points: the login shell is bash, not fish, and
   `10-nerd-font-symbols.conf` was linked by hand, not by a pacman hook.

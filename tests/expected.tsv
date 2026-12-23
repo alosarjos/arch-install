@@ -204,6 +204,7 @@ package:linux-firmware-amdgpu	adapted	absent	chosen by the hardware: the test VM
 package:linux-firmware-mediatek	adapted	absent	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
 package:vulkan-radeon	adapted	absent	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
 package:vulkan-swrast	adapted	present	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
+package:showtime	adapted	present	GNOME's video player, in place of cine
 package:cine	left out	absent	built locally
 package:hylki	left out	absent	built locally
 package:netbird-bin	left out	absent	from the AUR
