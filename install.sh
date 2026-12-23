@@ -816,6 +816,8 @@ EOF
     echo EndSection
   } | write_file /etc/X11/xorg.conf.d/00-keyboard.conf
   echo "font-name=Adwaita Mono" | write_file /etc/kmscon/kmscon.conf
+  # Symbols for the shell prompt and eza: the font package leaves this step to the user
+  ln -sf /usr/share/fontconfig/conf.avail/10-nerd-font-symbols.conf "$TARGET/etc/fonts/conf.d/"
   # kmscon on the text consoles opened with Ctrl+Alt+F3 and up; tty1 keeps its plain getty
   ln -sf /usr/lib/systemd/system/kmsconvt@.service "$TARGET/etc/systemd/system/autovt@.service"
 }
@@ -1486,7 +1488,7 @@ main() {
     changed=1
   fi
 
-  if ! grep -q 'fixate-volume-key=' "$CMDLINE"; then
+  if ! grep -q '^rd\.luks\.options=.*fixate-volume-key=' "$CMDLINE"; then
     say "Pinning the volume key, so that a replaced disk isn't accepted"
     digest=$(measured_volume_key "$name" "$uuid")
     [[ $digest =~ ^[0-9a-f]{64}$ ]] || die "No volume key measurement for this boot in $MEASURE_LOG."
@@ -1773,6 +1775,7 @@ mount_target() {
 }
 
 install_bootstrap() {
+  local kernel
   step "Installing the base system"
   pacstrap -K -C "$PACMAN_CONF" "$TARGET" "${BOOTSTRAP_PACKAGES[@]}"
 
@@ -1796,6 +1799,13 @@ install_bootstrap() {
   printf 'default @saved\ntimeout 0\nconsole-mode max\neditor no\n' >"$TARGET/efi/loader/loader.conf"
   in_target sbctl sign -s /efi/EFI/systemd/systemd-bootx64.efi
   in_target sbctl sign -s /efi/EFI/BOOT/BOOTX64.EFI
+  # The mkinitcpio hook signs each UKI without adding it to sbctl's list, which rotate-keys and
+  # sign-all use, and sbctl doesn't add a file that is already signed: add placeholders beforehand.
+  mkdir -p "$TARGET/efi/EFI/Linux"
+  for kernel in "${KERNELS[@]}"; do
+    cp "$TARGET/usr/lib/systemd/boot/efi/systemd-bootx64.efi" "$TARGET/efi/EFI/Linux/arch-$kernel.efi"
+    in_target sbctl sign -s "/efi/EFI/Linux/arch-$kernel.efi"
+  done
 }
 
 install_packages() {
@@ -1823,6 +1833,7 @@ configure_system() {
   in_target systemctl enable NetworkManager.service bluetooth.service cups.socket firewalld.service \
     gdm.service systemd-oomd.service systemd-resolved.service systemd-timesyncd.service \
     tuned.service btrfs-scrub@-.timer fstrim.timer paccache.timer reflector.timer
+  in_target systemctl disable NetworkManager-wait-online.service # NetworkManager.service enables it
 
   in_target useradd -m -G wheel -s /bin/bash -c "$FULL_NAME" "$USER_NAME"
   printf '%s:%s\n' "$USER_NAME" "$USER_PASSWORD" | in_target chpasswd
@@ -1834,10 +1845,9 @@ check_boot_files() {
   step "Checking the boot files"
   for kernel in "${KERNELS[@]}"; do
     uki=/efi/EFI/Linux/arch-$kernel.efi
-    [[ -s $TARGET$uki ]] || die "$uki was not built. Look for mkinitcpio errors above."
-    in_target sbctl sign -s "$uki" # already signed: this only adds it to sbctl's list
     sections=$(in_target ukify inspect "$uki")
-    grep -q '^\.pcrsig' <<<"$sections" || die "$uki has no PCR signature."
+    grep -q '^\.pcrsig' <<<"$sections" ||
+      die "$uki was not built, or has no PCR signature. Look for mkinitcpio errors above."
   done
   in_target sbctl sign -s -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
   in_target arch-install-finish --check-only

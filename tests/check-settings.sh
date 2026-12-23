@@ -30,7 +30,11 @@ while IFS=$'\t' read -r key _ check _; do
       got=$(sed -E '/^[[:space:]]*(#|$)/d; s/[[:space:]]+$//' "$key" | sort | sha256sum | cut -d' ' -f1)
       [[ $got == "${check#hash:}" ]] || fail "$key differs from the original PC" ;;
     link:*) [[ $(readlink "$key") == "${check#link:}" ]] || fail "$key links to $(readlink "$key")" ;;
-    present) exists "$key" || fail "$key is missing" ;;
+    present)
+      case $key in
+        package:*) pacman -Qq "${key#package:}" &>/dev/null || fail "$key is not installed" ;;
+        *) exists "$key" || fail "$key is missing" ;;
+      esac ;;
     absent)
       case $key in
         package:*) ! pacman -Qq "${key#package:}" &>/dev/null || fail "$key is installed" ;;
@@ -50,7 +54,8 @@ unexplained=$(comm -13 "$dir/keys" "$inventory")
 
 # Explicitly installed packages, against the original PC's
 left_out=$(sed -n 's/^package:\([^\t]*\)\t.*\tabsent\t.*/\1/p' "$dir/expected.tsv")
-wanted=$(grep -vxF "$left_out" "$dir/host-explicit.txt" | sort)
+added=$(sed -n 's/^package:\([^\t]*\)\t.*\tpresent\t.*/\1/p' "$dir/expected.tsv")
+wanted=$({ grep -vxF "$left_out" "$dir/host-explicit.txt"; echo "$added"; } | sort)
 difference=$(diff <(echo "$wanted") <(pacman -Qqe | sort))
 [[ -z $difference ]] || fail "explicit packages (< original PC, > here):"$'\n'"$difference"
 

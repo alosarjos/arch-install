@@ -28,7 +28,7 @@
 /etc/default/useradd	generated	packaged	unmodified package file; listed only because the audit couldn't read it
 /etc/firewalld/firewalld.conf	same	hash:8e789be97824df30cb8c1502ecb99893cd68000726d1e924e462d82ae5a8c30a	local setting
 /etc/fonts/conf.d/10-hinting-slight.conf	generated	run:test -L /etc/fonts/conf.d/10-hinting-slight.conf -a -e /etc/fonts/conf.d/10-hinting-slight.conf	fontconfig and the font packages
-/etc/fonts/conf.d/10-nerd-font-symbols.conf	generated	run:test -L /etc/fonts/conf.d/10-nerd-font-symbols.conf -a -e /etc/fonts/conf.d/10-nerd-font-symbols.conf	fontconfig and the font packages
+/etc/fonts/conf.d/10-nerd-font-symbols.conf	same	link:/usr/share/fontconfig/conf.avail/10-nerd-font-symbols.conf	linked by hand, as the font package suggests
 /etc/fonts/conf.d/10-scale-bitmap-fonts.conf	generated	run:test -L /etc/fonts/conf.d/10-scale-bitmap-fonts.conf -a -e /etc/fonts/conf.d/10-scale-bitmap-fonts.conf	fontconfig and the font packages
 /etc/fonts/conf.d/10-yes-antialias.conf	generated	run:test -L /etc/fonts/conf.d/10-yes-antialias.conf -a -e /etc/fonts/conf.d/10-yes-antialias.conf	fontconfig and the font packages
 /etc/fonts/conf.d/11-lcdfilter-default.conf	generated	run:test -L /etc/fonts/conf.d/11-lcdfilter-default.conf -a -e /etc/fonts/conf.d/11-lcdfilter-default.conf	fontconfig and the font packages
@@ -118,6 +118,7 @@
 /etc/sysctl.d/99-sysrq.conf	same	hash:ffab98db9797d1694bb29382e3e2ec487ad6db9c7f5255dcd99c6bb99745de85	local setting
 /etc/sysctl.d/99-vm-tuning.conf	same	hash:8eb3871485731bc8f220e35f952b9bc10976ae012c41a0423a7e20c4c1db5dac	local setting
 /etc/systemd/journald.conf.d/00-journal-size.conf	same	hash:a813b2182d0ecb92bf5a0731f08f940297175fd08b7feac18948272bb3ff62c7	local setting
+/etc/systemd/network/10-enp0s1.link	adapted	run:grep -qx RxBufferSize=max /etc/systemd/network/10-enp0s1.link && grep -qx TxBufferSize=max /etc/systemd/network/10-enp0s1.link	the file for the wired card of the test VM
 /etc/systemd/network/10-eno1.link	adapted	absent	one file per physical wired card, named after it
 /etc/systemd/oomd.conf.d/10-oomd-defaults.conf	same	hash:e2cc4a8888e9b0772412c701519ef200bf7260b5dfefb99b8d3a5da7b6d910b2	local setting
 /etc/systemd/system.conf.d/10-timeout.conf	same	hash:0141a8d0fcea08d844401ddb4de78233d258dcfd8fed8e073ca8e619a12dcc38	local setting
@@ -168,15 +169,15 @@
 /etc/tuned/active_profile	same	hash:82e4dbe76a1c3eac500637965138b6b26d7950e4886143d29913f7cc18343d04	local setting
 /etc/tuned/ppd_base_profile	same	hash:82e4dbe76a1c3eac500637965138b6b26d7950e4886143d29913f7cc18343d04	local setting
 /etc/tuned/profile_mode	same	hash:cd60ed2fa8c947cb05cb57b23884dea9390e4b6aec0add666e69bf842fc68da0	local setting
-/etc/udev/hwdb.bin	generated	present	package hooks and systemd
+/etc/udev/hwdb.bin	left out	absent	leftover: systemd now ships it in /usr/lib/udev
 /etc/udev/rules.d/50-evo80.rules	same	hash:83221c530088fdcb0448c85ec9b9bd1c98af0ab97585450bdca40a114857df1f	local setting
 /etc/udev/rules.d/50-fractal.rules	same	hash:381109ab2f79082998b687d366e9549f403adb7f27d6182533b1503c2ee1ec7d	local setting
 /etc/udev/rules.d/60-ioschedulers.rules	same	hash:a9fd68511fb5f6b6c30519740606492f3a874fd2b4f1648c61a2382610574057	local setting
 /etc/udev/rules.d/70-keychron.rules	same	hash:22ff672ce0a68dcf92fd8ac4317aeb68cbed5dc9a777a255c91ae7fb4de21e4a	local setting
 /etc/vconsole.conf	same	hash:dbdf8d1c8cec3c39c2eea47936fdb2dc1bdcf6f43b9f594bbcaeed52744025ec	asked, with this PC's value as default
 /etc/xdg/reflector/reflector.conf	same	hash:b93ed2030a9c4894818453c0aecf841e0494a4253d057b51e3dd0c53231989c2	asked, with this PC's value as default
-/etc/xml/catalog	generated	present	package hooks and systemd
-/etc/systemd/system/httpd.service.d	left out	absent	empty leftover directory of this PC
+/etc/xml/catalog	left out	absent	empty leftover of a removed package
+/etc/systemd/system/httpd.service.d	generated	packaged	part of apache since 2.4.72
 /etc/kernel/cmdline	same	absent	it would override /etc/cmdline.d
 /efi/loader/loader.conf	same	run:test "$(grep -v '^#' /efi/loader/loader.conf | tr -s ' ' | sort | paste -sd,)" = 'console-mode max,default @saved,editor no,timeout 0'	local setting (read with root)
 /usr/local/bin/pacman-reboot-advice	same	hash:72ffa3c60d848666dc4befd81c414eead0ec04f0bec1f47bdc924180b3fb77fb	copied from this PC
@@ -199,6 +200,10 @@ sbctl:database	same	run:test "$(sbctl list-files --json | jq -r '.[].file' | sor
 systemd:private-files	same	run:test "$(find /etc/systemd -maxdepth 1 -type f ! -perm /077 | wc -l)" = 1	the signing key of the PCR policy is readable by root only
 user:shell	same	run:getent passwd tester | grep -q ':/bin/bash$'	bash starts fish from the user's own configuration
 user:groups	same	run:test "$(id -nG tester)" = 'tester wheel'	only wheel
+package:linux-firmware-amdgpu	adapted	absent	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
+package:linux-firmware-mediatek	adapted	absent	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
+package:vulkan-radeon	adapted	absent	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
+package:vulkan-swrast	adapted	present	chosen by the hardware: the test VM has no AMD GPU or MediaTek Wi-Fi
 package:cine	left out	absent	built locally
 package:hylki	left out	absent	built locally
 package:netbird-bin	left out	absent	from the AUR
