@@ -18,6 +18,8 @@ TARGET=/mnt
 
 MAPPER=archlinux # name of the unlocked LUKS volume
 KERNELS=(linux-zen linux-lts)
+KBD_MODEL_MAP=/usr/share/systemd/kbd-model-map # console keymap -> XKB layout
+GLIBC_LOCALES=/usr/share/i18n/SUPPORTED
 MIN_SYSTEM_GIB=30 # smallest root filesystem, without the swap file
 
 # ---------------------------------------------------------------------------------------------
@@ -140,25 +142,37 @@ valid_password() {
   [[ -n $1 ]] || { info "It can't be empty."; return 1; }
 }
 
-# The boot screen may map keys differently from this console, so keep the passphrase to ASCII.
+# The boot screen uses the XKB layout, not the console keymap, and in some layouts it has these
+# symbols on other keys or as dead keys: a passphrase with them could not be typed at boot.
 valid_passphrase() {
-  local LC_ALL=C
-  if ((${#1} < 8)) || [[ $1 == *[!\ -~]* ]]; then
-    info "Use at least 8 characters, only unaccented letters, digits, spaces and ASCII symbols."
+  local LC_ALL=C refused="[\"'#^\`~|\\\\]"
+  if ((${#1} < 8)) || [[ $1 == *[!\ -~]* || $1 =~ $refused ]]; then
+    info "Use at least 8 characters: unaccented letters, digits, spaces and symbols, but none of"
+    info "^ \` ~ ' \" # \\ | because they may be on another key when the computer starts."
     return 1
   fi
+}
+
+# Keymaps with an XKB equivalent that has the letters, digits and allowed symbols on the same keys.
+# The ones left out differ in the digits or in common symbols.
+supported_keymaps() {
+  LC_ALL=C comm -12 <(localectl list-keymaps | LC_ALL=C sort) \
+    <(awk '!/^#/ && NF { print $1 }' "$KBD_MODEL_MAP" | LC_ALL=C sort -u) |
+    grep -vxE 'cz|cz-lat2|cz-us-qwertz|it2|lt|lt\.baltic|lt\.l4|sk-qwerty|sk-qwertz|tj_alt-UTF8'
 }
 
 valid_keymap() {
-  if ! localectl list-keymaps | grep -xF -- "$1" >/dev/null; then
-    info "Unknown keymap. Examples: es, us, uk, de-latin1, fr-latin9. List: localectl list-keymaps"
+  if ! supported_keymaps | grep -xF -- "$1" >/dev/null; then
+    info "Unknown keymap, or one that the boot screen can't reproduce. Choose one of these:"
+    supported_keymaps | paste -sd' ' | fold -sw 90 | sed 's/^/    /'
     return 1
   fi
 }
 
+# Some locales are UTF-8 without saying so in the name, such as vi_VN
 valid_locale() {
-  if [[ ! $1 =~ ^[a-z]{2,3}_[A-Z]{2}\.UTF-8$ || ! -e /usr/share/i18n/locales/${1%.UTF-8} ]]; then
-    info "Unknown locale. Examples: es_ES.UTF-8, en_GB.UTF-8, fr_FR.UTF-8"
+  if [[ ! $1 =~ ^[a-z]{2,3}_[A-Z]{2}(\.UTF-8)?$ ]] || ! grep -q "^${1/./\\.} UTF-8" "$GLIBC_LOCALES"; then
+    info "Unknown locale. Examples: es_ES.UTF-8, en_GB.UTF-8, vi_VN. The list is in $GLIBC_LOCALES"
     return 1
   fi
 }
@@ -199,8 +213,9 @@ valid_hostname() {
 }
 
 # Accounts that packages create later: a user with one of these names would clash with them.
-RESERVED_USERS=" alpm avahi brltty colord cups flatpak fwupd gdm geoclue gnome-remote-desktop
- nm-openconnect nm-openvpn openvpn partimag passim polkitd rpc rpcuser rtkit saned tss usbmux "
+RESERVED_USERS=" alpm avahi brltty colord cups flatpak fwupd gdm geoclue git gnome-remote-desktop
+ malcontent-timer-ext-agent malcontent-timerd malcontent-webd nm-openconnect nm-openvpn openvpn
+ partimag passim pcscd polkitd rpc rpcuser rtkit saned spice-webdavd tss usbmux "
 
 valid_username() {
   if [[ ! $1 =~ ^[a-z_][a-z0-9_-]{0,30}$ ]]; then
@@ -463,13 +478,21 @@ overclock_card() {
 # Values derived from the answers
 # ---------------------------------------------------------------------------------------------
 
-# Prints "layout variant options" for a console keymap ("-" when empty), as systemd-localed does.
-# The options only matter to switch between two layouts.
+# Prints "layout variant options" for a supported keymap ("-" when empty), from the table that
+# systemd-localed uses. Where the letters aren't Latin, "us" goes first: the boot screen starts with
+# the first layout, and the passphrase needs it. Both Shift keys together switch to the other one.
 xkb_for_keymap() {
   awk -v keymap="$1" '
-    $1 == keymap { print $2, $4, ($2 ~ /,/ ? $5 : "-"); found = 1; exit }
-    END { if (!found) { sub(/-.*/, "", keymap); print keymap, "-", "-" } }' \
-    /usr/share/systemd/kbd-model-map
+    $1 != keymap { next }
+    {
+      layout = $2; options = $5
+      if (layout ~ /,us$/) layout = "us," substr(layout, 1, length(layout) - 3)
+      else if (layout == "il" || (layout == "rs" && $4 == "-")) layout = "us," layout
+      if (layout !~ /,/) options = "-"
+      else if (options !~ /grp:/) options = options ",grp:shifts_toggle"
+      print layout, $4, options
+      exit
+    }' "$KBD_MODEL_MAP"
 }
 
 # language_pack PREFIX LOCALE: the package of the PREFIX- family for that locale, if there is one.
@@ -1355,6 +1378,31 @@ keys_enrolled() {
   [[ $ours && $firmware == *"$ours"* ]]
 }
 
+enroll_keys() {
+  local var options=(-m)
+  # sbctl can only keep the factory certificates if the firmware lists them
+  if [[ -e $EFIVARS/dbDefault-$EFI_GLOBAL && -e $EFIVARS/KEKDefault-$EFI_GLOBAL ]]; then options+=(-f); fi
+  # Where only the platform key was cleared, the old databases exist and Linux write-protects them
+  for var in "$EFIVARS"/{PK,KEK,db}-*; do
+    if [[ -e $var ]]; then chattr -i "$var"; fi
+  done
+  if ! sbctl enroll-keys "${options[@]}"; then
+    [[ ${#options[@]} == 2 ]] || return 1
+    say "Trying again without the vendor's certificates, which this firmware doesn't list correctly"
+    sbctl enroll-keys -m
+  fi
+}
+
+# sbctl verify succeeds even when a file isn't signed
+check_signatures() {
+  local report
+  report=$(sbctl verify 2>&1) || die "sbctl verify failed: $report"
+  printf '%s\n' "$report"
+  if grep -E 'not signed|does not exist|failed' <<<"$report" >/dev/null; then
+    die "Not every boot file is signed. Run: sbctl sign-all"
+  fi
+}
+
 offer_firmware_setup() {
   if ask_yes "Reboot into the firmware setup now?"; then
     systemctl reboot --firmware-setup
@@ -1365,9 +1413,9 @@ offer_firmware_setup() {
 secure_boot() {
   if [[ $(efi_flag SetupMode) == 1 ]]; then
     say "The firmware is in Setup Mode, so your Secure Boot keys can be enrolled."
-    echo "Microsoft's and the vendor's certificates are kept, for option ROMs and firmware updates."
+    echo "Microsoft's certificates are kept, and the vendor's if the firmware lists them."
     ask_yes "Enroll the keys?" || exit 0
-    sbctl enroll-keys -m -f
+    enroll_keys
     say "Keys enrolled. Turn Secure Boot on in the firmware setup (some boards do it on their own)."
     echo "Then boot this system and run arch-install-finish again."
     offer_firmware_setup
@@ -1403,6 +1451,10 @@ measured_volume_key() {
 main() {
   local name uuid device digest changed=""
   ((EUID == 0)) || die "Run it as root: sudo arch-install-finish"
+  case ${1:-} in # used by install.sh
+    --enroll-only) enroll_keys; return ;;
+    --check-only) check_signatures; return ;;
+  esac
 
   secure_boot
   say "Secure Boot is on, with your keys."
@@ -1410,7 +1462,7 @@ main() {
   if [[ $(cat /sys/class/tpm/tpm0/tpm_version_major 2>/dev/null) != 2 ]]; then
     say "This machine has no TPM2 (or it is off in the firmware): the passphrase stays the only way"
     echo "to unlock the disk."
-    sbctl verify
+    check_signatures
     say "Nothing left to do."
     return
   fi
@@ -1427,7 +1479,7 @@ main() {
       ukis_have_pcr_signature || die "The UKIs still have no .pcrsig section. Check /etc/kernel/uki.conf."
     fi
     say "Unlocking the disk with the TPM2. Type your disk passphrase, and then a new PIN twice."
-    echo "The PIN can have letters. The passphrase keeps working as a fallback."
+    echo "Use only unaccented letters and digits in the PIN. The passphrase keeps working as a fallback."
     systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 \
       --tpm2-public-key="$PCR_KEY" --tpm2-public-key-pcrs=11 \
       --tpm2-public-key-policyref=initrd --tpm2-with-pin=yes "$device"
@@ -1443,7 +1495,7 @@ main() {
     changed=1
   fi
 
-  sbctl verify
+  check_signatures
   if [[ $changed ]]; then
     say "Done. Reboot and unlock the disk with the PIN, then run arch-install-finish once more."
   else
@@ -1788,12 +1840,12 @@ check_boot_files() {
     grep -q '^\.pcrsig' <<<"$sections" || die "$uki has no PCR signature."
   done
   in_target sbctl sign -s -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
-  in_target sbctl verify
+  in_target arch-install-finish --check-only
 }
 
 enroll_keys() {
   step "Enrolling the Secure Boot keys"
-  if ! in_target sbctl enroll-keys -m -f; then
+  if ! in_target arch-install-finish --enroll-only; then
     warn "The firmware didn't accept the keys. arch-install-finish will try again."
   fi
 }

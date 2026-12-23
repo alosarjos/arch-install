@@ -192,7 +192,23 @@ echo "--- desktop keyboard"
 check es "es - -" xkb_for_keymap es
 check uk "gb - -" xkb_for_keymap uk
 check fr-latin9 "fr latin9 -" xkb_for_keymap fr-latin9
-check unknown-map "unknown - -" xkb_for_keymap unknown-map
+check us-acentos "us intl -" xkb_for_keymap us-acentos
+toggle=terminate:ctrl_alt_bksp,grp:shifts_toggle
+check ru "us,ru - $toggle,grp_led:scroll" xkb_for_keymap ru
+check il "us,il - $toggle" xkb_for_keymap il
+check ge "us,ge - $toggle" xkb_for_keymap ge
+check sr-cy "us,rs - $toggle" xkb_for_keymap sr-cy
+check sr-latin "rs latin -" xkb_for_keymap sr-latin
+check bg_pho-utf8 "us,bg ,phonetic $toggle,grp_led:scroll" xkb_for_keymap bg_pho-utf8
+echo "--- answers"
+accepts() { if "$@" >/dev/null; then echo yes; else echo no; fi; }
+for word in "correct horse 2" 'a.b,c-d_e+f=g/h' 'Aa!?@$%&()<>*:;[]{}'; do check "passphrase $word" yes accepts valid_passphrase "$word"; done
+for word in short 'with^caret' 'with`tick' 'with~tilde' "with'quote" 'with"quote' 'with#hash' 'with\back' 'with|pipe' 'contraseña'; do
+  check "passphrase $word" no accepts valid_passphrase "$word"
+done
+for word in es_ES.UTF-8 en_US.UTF-8 vi_VN; do check "locale $word" yes accepts valid_locale "$word"; done
+for word in vi_VN.UTF-8 es_ES xx_XX.UTF-8 'es_ES.UTF-8 ' 'es_ES@euro'; do check "locale $word" no accepts valid_locale "$word"; done
+for word in git Root root 1a gdm; do check "user $word" no accepts valid_username "$word"; done
 echo "--- partitions"
 check nvme /dev/nvme0n1p2 partition_path /dev/nvme0n1 2
 check sata /dev/sda1 partition_path /dev/sda 1

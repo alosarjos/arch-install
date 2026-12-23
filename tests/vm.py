@@ -240,7 +240,7 @@ class VM:
                 raise TimeoutError(f"no login prompt, see {self.dir}/console.log")
         self.console.send(f"{user}\r")
         if password:
-            self.console.expect("Password: ")
+            self.console.expect("(Password|Contraseña|Mot de passe) ?: ")  # in the guest's language
             self.console.send(f"{password}\r")
         # A shell prompt, possibly with colour codes before the trailing space.
         self.console.expect(r"[#$%](\x1b\[[0-9;]*m)* ")
@@ -257,7 +257,7 @@ class VM:
                           f"printf '\\n%s-E %d\\n' {mark} $?\n")
         self.console.expect(f"{mark}-B\r\n", timeout=timeout)
         self.console.expect(f"\r\n{mark}-E (\\d+)\r\n", timeout=timeout)
-        output, code = self.console.before.replace("\r\n", "\n"), int(self.console.match[1])
+        output, code = re.sub(r"\x1b\[[\d;:]*[mK]|\r(?=\n)", "", self.console.before), int(self.console.match[1])
         self.console.expect(r"[#$] ")  # leave the next prompt consumed
         return output, code
 

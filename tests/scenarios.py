@@ -2,11 +2,12 @@
 
     scenarios.py a-install   install with everything: NVMe, TPM2, Setup Mode, Enter on all groups
     scenarios.py a-boot      boot that system, finish Secure Boot + TPM2, check everything
-    scenarios.py a-finish    boot it with an empty firmware, so arch-install-finish enrolls the keys
-    scenarios.py b           minimal: virtio disk, no TPM, no Setup Mode, second disk with data
+    scenarios.py a-finish    boot it on another firmware, where arch-install-finish enrolls the keys
+    scenarios.py b-install   minimal: virtio disk, no TPM, no Setup Mode, second disk with data
+    scenarios.py b-boot      boot that system and check it
     scenarios.py c           no damage: wrong name, Ctrl+C, truncated downloads
 
-a-boot and a-finish start from copies of what a-install left in build/state/a.
+The -install scenarios leave the machine in build/state/ and the others start from copies of it.
 """
 import hashlib
 import re
@@ -18,13 +19,16 @@ import time
 import pexpect
 
 import serve
-from vm import BUILD, REPO, VM, fetch_iso
+from vm import BUILD, OVMF_VARS, REPO, VM, fetch_iso
 
 # Only characters that sit on the same key in the us, es and de layouts.
 PASSPHRASE = "correct1horse2"
 PIN = "pin4test9"
 USER, PASSWORD = "tester", "user5pass"
 STATE = BUILD / "state"
+
+# Anything the installer or its tools print when something goes wrong
+TROUBLE = r"error:|warning:(?! Possibly missing firmware)|==> error|failed|couldn't|could not|✗"
 
 failures = []
 
@@ -34,6 +38,12 @@ def check(name, ok, detail=""):
     if not ok:
         failures.append(name)
     return ok
+
+
+def check_no_trouble(output):
+    """Line by line: the progress bars leave lines so long that a single regex never ends."""
+    lines = [line for line in re.split(r"[\r\n]+", output) if re.search(TROUBLE, line, re.I)]
+    check("no errors in the output", not lines, "\n".join(lines)[:3000])
 
 
 def check_run(vm, name, cmd, want=None, timeout=60):
@@ -106,6 +116,7 @@ def login_root(vm):
     vm.console.expect(r"password for \w+: |[Cc]ontraseña.*: |[Mm]ot de passe.*: ")
     vm.console.send(PASSWORD + "\r")
     vm.console.expect(r"bash-[\d.]+# ")
+    vm.run("export SYSTEMD_PAGER=cat PAGER=cat")
 
 
 def reboot(vm, secret, name):
@@ -146,8 +157,7 @@ def wait_for_desktop(vm):
 
 
 def scenario_a_install():
-    disks = [{"bus": "nvme", "size": "64G"}]
-    vm, base = live("a-install", ram_mb=6144, cpus=6, disks=disks, tpm=True, sb="setup")
+    vm, base = live("a-install", sb="setup", **MACHINE_A)
     with vm:
         started = time.monotonic()
         launch(vm, f"{base}/install.sh")
@@ -171,33 +181,44 @@ def scenario_a_install():
             print(output[-6000:])
             return
         print(f"installed in {(time.monotonic() - started) / 60:.1f} min")
-        check("no errors in the output",
-              not re.search(r"(?im)^(error|warning):|==> ERROR|failed", output),
-              "; ".join(re.findall(r"(?im)^.*(?:error:|warning:|==> ERROR|failed).*$", output))[:2000])
+        check_no_trouble(output)
+        check("keys enrolled by the installer", "Enrolled keys to the EFI variables" in output)
         check_run(vm, "nothing left mounted or open", "! mountpoint -q /mnt && ! test -e /dev/mapper/archlinux")
         vm.console.send("poweroff\r")
         vm.wait_exit()
-        state = STATE / "a"
-        shutil.rmtree(state, ignore_errors=True)
-        state.mkdir(parents=True)
-        shutil.copy(vm.disks[0][0], state / "disk0.qcow2")
-        shutil.copy(vm.dir / "vars.fd", state)
+        save(vm, "a")
+
+
+def save(vm, name):
+    """Keep the disk, firmware variables and TPM of an installed machine for the next scenarios."""
+    state = STATE / name
+    shutil.rmtree(state, ignore_errors=True)
+    state.mkdir(parents=True)
+    shutil.copy(vm.disks[0][0], state / "disk0.qcow2")
+    shutil.copy(vm.dir / "vars.fd", state)
+    if vm.tpm:
         shutil.copytree(vm.dir / "tpm", state / "tpm")
 
 
-def installed_a(name, fresh_firmware=False):
-    """A VM with a copy of the system that a-install left."""
-    vm = VM(name, ram_mb=6144, cpus=6, disks=[{"bus": "nvme", "size": "64G"}], tpm=True)
-    shutil.copy(STATE / "a/disk0.qcow2", vm.disks[0][0])
-    if not fresh_firmware:
-        shutil.copy(STATE / "a/vars.fd", vm.dir / "vars.fd")
-        shutil.copytree(STATE / "a/tpm", vm.dir / "tpm")
-    vm.start()
+def installed(name, state, **options):
+    """A VM with a copy of what save() kept."""
+    vm = VM(name, **options)
+    shutil.copy(STATE / state / "disk0.qcow2", vm.disks[0][0])
+    shutil.copy(STATE / state / "vars.fd", vm.dir / "vars.fd")
+    if vm.tpm:
+        shutil.copytree(STATE / state / "tpm", vm.dir / "tpm")
     return vm
 
 
+MACHINE_A = {"ram_mb": 6144, "cpus": 6, "disks": [{"bus": "nvme", "size": "64G"}], "tpm": True}
+B_DATA = STATE / "b-data.raw"
+MACHINE_B = {"ram_mb": 4096, "cpus": 4, "tpm": False,
+             "disks": [{"bus": "virtio", "size": "40G"}, {"bus": "sata", "size": "40G", "path": str(B_DATA)}]}
+
+
 def scenario_a_boot():
-    with installed_a("a-boot") as vm:
+    with installed("a-boot", "a", **MACHINE_A) as vm:
+        vm.start()
         unlock(vm, PASSPHRASE, "first")
         login_root(vm)
         check_run(vm, "Secure Boot after the first boot", "bootctl status 2>&1 | grep 'Secure Boot'", r"enabled \(user\)")
@@ -228,9 +249,18 @@ def scenario_a_boot():
 
 
 def scenario_a_finish():
-    with installed_a("a-finish", fresh_firmware=True) as vm:
+    with installed("a-finish", "a", **MACHINE_A) as vm:
+        # Another board: no boot entry, another TPM, and in Setup Mode because only the platform key
+        # was deleted, which leaves the old (write-protected) databases there
+        shutil.rmtree(vm.dir / "tpm")
+        firmware = vm.dir / "vars.fd"
+        subprocess.run(["virt-fw-vars", "--input", OVMF_VARS, "--output", firmware,
+                        "--enroll-generate", "old-owner"], check=True)
+        subprocess.run(["virt-fw-vars", "--inplace", firmware, "--delete", "PK"], check=True)
+        vm.start()
         unlock(vm, PASSPHRASE, "first")
         login_root(vm)
+        check_run(vm, "old databases, write-protected", "lsattr /sys/firmware/efi/efivars/{KEK,db}-*", r"i-.*KEK-[\s\S]*i-.*db-")
         check_run(vm, "Setup Mode", "bootctl status 2>&1 | grep 'Secure Boot'", r"disabled \(setup\)")
         output, status = finish(vm)
         check("keys enrolled", status == 0 and "Keys enrolled" in output, output[-1500:])
@@ -254,11 +284,9 @@ def data_disk(path, size):
     return sha256(path)
 
 
-def scenario_b():
-    data = BUILD / "state/b-data.raw"
-    before = data_disk(data, "40G")
-    disks = [{"bus": "virtio", "size": "40G"}, {"bus": "sata", "size": "40G", "path": str(data)}]
-    vm, base = live("b", ram_mb=4096, cpus=4, disks=disks, tpm=False, sb="user-disabled")
+def scenario_b_install():
+    before = data_disk(B_DATA, "40G")
+    vm, base = live("b-install", sb="user-disabled", **MACHINE_B)
     with vm:
         launch(vm, f"{base}/install.sh")
         answer(vm,
@@ -283,11 +311,17 @@ def scenario_b():
         if not check("installer exit status", status == 0, status):
             print(output[-6000:])
             return
+        check_no_trouble(output)
         vm.console.send("poweroff\r")
         vm.wait_exit()
-        check("second disk unchanged by the installation", sha256(data) == before)
+        check("second disk unchanged by the installation", sha256(B_DATA) == before)
+        save(vm, "b")
 
-        vm.start(with_iso=False)
+
+def scenario_b_boot():
+    before = sha256(B_DATA)
+    with installed("b-boot", "b", **MACHINE_B) as vm:
+        vm.start()
         unlock(vm, PASSPHRASE, "first")
         login_root(vm)
         wait_for_desktop(vm)
@@ -300,7 +334,7 @@ def scenario_b():
         check("arch-install-finish explains Setup Mode", status == 0 and "Setup Mode" in output, output[-1500:])
         vm.console.send("systemctl poweroff\r")
         vm.wait_exit()
-        check("second disk unchanged after booting", sha256(data) == before)
+        check("second disk unchanged after booting", sha256(B_DATA) == before)
 
 
 def scenario_c():
@@ -359,7 +393,7 @@ def scenario_c():
 
 if __name__ == "__main__":
     scenarios = {"a-install": scenario_a_install, "a-boot": scenario_a_boot, "a-finish": scenario_a_finish,
-                 "b": scenario_b, "c": scenario_c}
+                 "b-install": scenario_b_install, "b-boot": scenario_b_boot, "c": scenario_c}
     started = time.monotonic()
     scenarios[sys.argv[1]]()
     print(f"{sys.argv[1]}: {len(failures)} failures in {(time.monotonic() - started) / 60:.1f} min"
