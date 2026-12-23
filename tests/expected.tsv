@@ -1,0 +1,204 @@
+#key	outcome	check	reason or rule
+/etc/.pwd.lock	generated	present	package hooks and systemd
+/etc/.updated	generated	present	package hooks and systemd
+/etc/NetworkManager/system-connections/Conexión cableada 1.nmconnection	left out	absent	profile of one connection; NetworkManager creates its own
+/etc/X11/xorg.conf.d/00-keyboard.conf	same	hash:a3d2e75e19294ee5713ec7a83780e929181e2705c6e338561cb7a3cfbcd2e5f3	asked, with this PC's value as default
+/etc/adjtime	generated	optional	hwclock and timedated
+/etc/bash_completion.d/000_bash_completion_compat.bash	generated	absent	stale backup= entry of the package
+/etc/bluetooth/main.conf	same	hash:bd29daf5b90607b5c27fb8a536e0eba17b68718c5132b5bd09f9178913a7a28a	local setting
+/etc/brlapi.key	generated	present	install script of brltty
+/etc/cmdline.d/10-root.conf	adapted	run:grep -qx "rd.luks.name=$luks_uuid=archlinux" /etc/cmdline.d/10-root.conf && grep -qx 'root=/dev/mapper/archlinux' /etc/cmdline.d/10-root.conf && grep -qx 'rootflags=subvol=@' /etc/cmdline.d/10-root.conf && grep -qx rw /etc/cmdline.d/10-root.conf && grep -qxE "rd.luks.options=$luks_uuid=tpm2-device=auto,tpm2-measure-pcr=yes,fixate-volume-key=[0-9a-f]{64}" /etc/cmdline.d/10-root.conf	UUID of the new LUKS volume and digest of its key; same options
+/etc/cmdline.d/20-security.conf	same	hash:66800e63024c48ce5ecf67afcf1486e6e57a7d2061656ad15a47522d6652c89f	local setting
+/etc/cmdline.d/30-gpu.conf	adapted	absent	only with the overclock of the RX 7800 XT, which the VM doesn't have
+/etc/cmdline.d/40-system.conf	same	hash:9878cd49fa9ffd48a650d20d9303d9117269adc3be2502731ec85f477b0284d3	local setting
+/etc/cmdline.d/90-quiet.conf	same	hash:20fb7b0e84e69176f4ea9a37ba78181486762d9309b55b96621955a86c7cb9f3	local setting
+/etc/conf.d/wireless-regdom	same	hash:388bc63eac2bc241aec19c5d771b046b4a8b24ab3b130b807c3e0356c49da76c	asked, with this PC's value as default
+/etc/crypttab	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/classes.conf	generated	optional	cupsd, when it first runs
+/etc/cups/cups-files.conf	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/cups-files.conf.default	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/cupsd.conf	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/cupsd.conf.default	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/printers.conf	generated	optional	cupsd, when it first runs
+/etc/cups/snmp.conf	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/snmp.conf.default	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/cups/subscriptions.conf	generated	optional	cupsd, when it first runs
+/etc/cups/subscriptions.conf.O	generated	optional	cupsd, when it first runs
+/etc/dconf/db/ibus	generated	present	package hooks and systemd
+/etc/default/useradd	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/firewalld/firewalld.conf	same	hash:8e789be97824df30cb8c1502ecb99893cd68000726d1e924e462d82ae5a8c30a	local setting
+/etc/fonts/conf.d/10-hinting-slight.conf	generated	run:test -L /etc/fonts/conf.d/10-hinting-slight.conf -a -e /etc/fonts/conf.d/10-hinting-slight.conf	fontconfig and the font packages
+/etc/fonts/conf.d/10-nerd-font-symbols.conf	generated	run:test -L /etc/fonts/conf.d/10-nerd-font-symbols.conf -a -e /etc/fonts/conf.d/10-nerd-font-symbols.conf	fontconfig and the font packages
+/etc/fonts/conf.d/10-scale-bitmap-fonts.conf	generated	run:test -L /etc/fonts/conf.d/10-scale-bitmap-fonts.conf -a -e /etc/fonts/conf.d/10-scale-bitmap-fonts.conf	fontconfig and the font packages
+/etc/fonts/conf.d/10-yes-antialias.conf	generated	run:test -L /etc/fonts/conf.d/10-yes-antialias.conf -a -e /etc/fonts/conf.d/10-yes-antialias.conf	fontconfig and the font packages
+/etc/fonts/conf.d/11-lcdfilter-default.conf	generated	run:test -L /etc/fonts/conf.d/11-lcdfilter-default.conf -a -e /etc/fonts/conf.d/11-lcdfilter-default.conf	fontconfig and the font packages
+/etc/fonts/conf.d/20-unhint-small-vera.conf	generated	run:test -L /etc/fonts/conf.d/20-unhint-small-vera.conf -a -e /etc/fonts/conf.d/20-unhint-small-vera.conf	fontconfig and the font packages
+/etc/fonts/conf.d/30-metric-aliases.conf	generated	run:test -L /etc/fonts/conf.d/30-metric-aliases.conf -a -e /etc/fonts/conf.d/30-metric-aliases.conf	fontconfig and the font packages
+/etc/fonts/conf.d/40-nonlatin.conf	generated	run:test -L /etc/fonts/conf.d/40-nonlatin.conf -a -e /etc/fonts/conf.d/40-nonlatin.conf	fontconfig and the font packages
+/etc/fonts/conf.d/45-generic.conf	generated	run:test -L /etc/fonts/conf.d/45-generic.conf -a -e /etc/fonts/conf.d/45-generic.conf	fontconfig and the font packages
+/etc/fonts/conf.d/45-latin.conf	generated	run:test -L /etc/fonts/conf.d/45-latin.conf -a -e /etc/fonts/conf.d/45-latin.conf	fontconfig and the font packages
+/etc/fonts/conf.d/46-noto-sans.conf	generated	run:test -L /etc/fonts/conf.d/46-noto-sans.conf -a -e /etc/fonts/conf.d/46-noto-sans.conf	fontconfig and the font packages
+/etc/fonts/conf.d/46-noto-serif.conf	generated	run:test -L /etc/fonts/conf.d/46-noto-serif.conf -a -e /etc/fonts/conf.d/46-noto-serif.conf	fontconfig and the font packages
+/etc/fonts/conf.d/48-guessfamily.conf	generated	run:test -L /etc/fonts/conf.d/48-guessfamily.conf -a -e /etc/fonts/conf.d/48-guessfamily.conf	fontconfig and the font packages
+/etc/fonts/conf.d/48-spacing.conf	generated	run:test -L /etc/fonts/conf.d/48-spacing.conf -a -e /etc/fonts/conf.d/48-spacing.conf	fontconfig and the font packages
+/etc/fonts/conf.d/49-sansserif.conf	generated	run:test -L /etc/fonts/conf.d/49-sansserif.conf -a -e /etc/fonts/conf.d/49-sansserif.conf	fontconfig and the font packages
+/etc/fonts/conf.d/50-user.conf	generated	run:test -L /etc/fonts/conf.d/50-user.conf -a -e /etc/fonts/conf.d/50-user.conf	fontconfig and the font packages
+/etc/fonts/conf.d/51-local.conf	generated	run:test -L /etc/fonts/conf.d/51-local.conf -a -e /etc/fonts/conf.d/51-local.conf	fontconfig and the font packages
+/etc/fonts/conf.d/60-generic.conf	generated	run:test -L /etc/fonts/conf.d/60-generic.conf -a -e /etc/fonts/conf.d/60-generic.conf	fontconfig and the font packages
+/etc/fonts/conf.d/60-latin.conf	generated	run:test -L /etc/fonts/conf.d/60-latin.conf -a -e /etc/fonts/conf.d/60-latin.conf	fontconfig and the font packages
+/etc/fonts/conf.d/65-fonts-persian.conf	generated	run:test -L /etc/fonts/conf.d/65-fonts-persian.conf -a -e /etc/fonts/conf.d/65-fonts-persian.conf	fontconfig and the font packages
+/etc/fonts/conf.d/65-nonlatin.conf	generated	run:test -L /etc/fonts/conf.d/65-nonlatin.conf -a -e /etc/fonts/conf.d/65-nonlatin.conf	fontconfig and the font packages
+/etc/fonts/conf.d/66-noto-sans.conf	generated	run:test -L /etc/fonts/conf.d/66-noto-sans.conf -a -e /etc/fonts/conf.d/66-noto-sans.conf	fontconfig and the font packages
+/etc/fonts/conf.d/66-noto-serif.conf	generated	run:test -L /etc/fonts/conf.d/66-noto-serif.conf -a -e /etc/fonts/conf.d/66-noto-serif.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-unifont.conf	generated	run:test -L /etc/fonts/conf.d/69-unifont.conf -a -e /etc/fonts/conf.d/69-unifont.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-bookman.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-bookman.conf -a -e /etc/fonts/conf.d/69-urw-bookman.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-c059.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-c059.conf -a -e /etc/fonts/conf.d/69-urw-c059.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-d050000l.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-d050000l.conf -a -e /etc/fonts/conf.d/69-urw-d050000l.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-fallback-backwards.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-fallback-backwards.conf -a -e /etc/fonts/conf.d/69-urw-fallback-backwards.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-fallback-generics.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-fallback-generics.conf -a -e /etc/fonts/conf.d/69-urw-fallback-generics.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-fallback-specifics.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-fallback-specifics.conf -a -e /etc/fonts/conf.d/69-urw-fallback-specifics.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-gothic.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-gothic.conf -a -e /etc/fonts/conf.d/69-urw-gothic.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-nimbus-mono-ps.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-nimbus-mono-ps.conf -a -e /etc/fonts/conf.d/69-urw-nimbus-mono-ps.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-nimbus-roman.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-nimbus-roman.conf -a -e /etc/fonts/conf.d/69-urw-nimbus-roman.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-nimbus-sans.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-nimbus-sans.conf -a -e /etc/fonts/conf.d/69-urw-nimbus-sans.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-p052.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-p052.conf -a -e /etc/fonts/conf.d/69-urw-p052.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-standard-symbols-ps.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-standard-symbols-ps.conf -a -e /etc/fonts/conf.d/69-urw-standard-symbols-ps.conf	fontconfig and the font packages
+/etc/fonts/conf.d/69-urw-z003.conf	generated	run:test -L /etc/fonts/conf.d/69-urw-z003.conf -a -e /etc/fonts/conf.d/69-urw-z003.conf	fontconfig and the font packages
+/etc/fonts/conf.d/80-delicious.conf	generated	run:test -L /etc/fonts/conf.d/80-delicious.conf -a -e /etc/fonts/conf.d/80-delicious.conf	fontconfig and the font packages
+/etc/fonts/conf.d/90-synthetic.conf	generated	run:test -L /etc/fonts/conf.d/90-synthetic.conf -a -e /etc/fonts/conf.d/90-synthetic.conf	fontconfig and the font packages
+/etc/fstab	adapted	run:findmnt --verify && test $(grep -c '^UUID=.* btrfs rw,noatime' /etc/fstab) = 7 && test $(grep -cv '^#' /etc/fstab) = 9 && ! grep -q Datos /etc/fstab	new UUIDs, without /mnt/Datos
+/etc/fwupd/fwupd.conf	same	run:grep -A1 -Fx '[uefi_capsule]' /etc/fwupd/fwupd.conf | grep -qx DisableShimForSecureBoot=true	local setting (read with root in the audit)
+/etc/gdm/PostSession/Default	generated	absent	stale backup= entry of the package
+/etc/gdm/PreSession/Default	generated	absent	stale backup= entry of the package
+/etc/group	adapted	run:grep -q '^tester:' /etc/group	the new user and the system users of the packages
+/etc/group-	generated	optional	backups written by shadow-utils
+/etc/gshadow	adapted	present	created for the new machine: its users or its own keys
+/etc/gshadow-	generated	optional	backups written by shadow-utils
+/etc/hostname	adapted	run:grep -qx vm-a /etc/hostname	asked
+/etc/kernel/uki.conf	same	hash:42f1b6ccc7ce8ab03eea5eb3c2efefbac917e01836b1a0b0830cb6ece9307124	local setting
+/etc/kmscon/kmscon.conf	same	hash:94f0f9e122ded484100a284b9cb553360541c34c561932a48dbbbf22c73d4534	local setting
+/etc/ld.so.cache	generated	present	package hooks and systemd
+/etc/libaudit.conf	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/locale.conf	same	hash:eddc64df799f962bb6ecdbedc217464e7b0bc90461f05cd1a42f9742451ddb8b	asked, with this PC's value as default
+/etc/locale.gen	adapted	run:grep -qxE 'es_ES.UTF-8 UTF-8 *' /etc/locale.gen && grep -qxE 'en_US.UTF-8 UTF-8 *' /etc/locale.gen && test $(grep -cE '^[a-z]' /etc/locale.gen) = 2	the chosen locale, and en_US
+/etc/localtime	same	link:/usr/share/zoneinfo/Europe/Madrid	asked, with this PC's value as default
+/etc/machine-id	generated	present	package hooks and systemd
+/etc/mkinitcpio.conf.d/10-hooks.conf	same	hash:16d27d2456bd02a897170bc1483f9f2ac0d513dc962e8842b64b2a4144f8aec7	local setting
+/etc/mkinitcpio.d/linux-lts.preset	same	hash:42881361de99b269cfc5661bf725778a77c0c50f726cb2cd499a045a21ba4c67	local setting
+/etc/mkinitcpio.d/linux-zen.preset	same	hash:45aac4d05bac2e50bc6e8f03c43c58eb7fc9ba9527f5801e9d1cbb3d583aa2bc	local setting
+/etc/modprobe.d/blacklist-watchdog.conf	adapted	run:case $(grep -m1 vendor_id /proc/cpuinfo) in *AMD) grep -qx 'blacklist sp5100_tco' /etc/modprobe.d/blacklist-watchdog.conf;; *) grep -qx 'blacklist iTCO_wdt' /etc/modprobe.d/blacklist-watchdog.conf;; esac	module by CPU vendor
+/etc/modprobe.d/tuned.conf	generated	present	tuned
+/etc/nvme/hostid	generated	present	package hooks and systemd
+/etc/nvme/hostnqn	generated	present	package hooks and systemd
+/etc/os-release	generated	present	package hooks and systemd
+/etc/pacman.conf	same	hash:7a540b4a3605e58eb3a509ad1bc45e08a757810b85d3d8f142ee9a164d42f3e1	local setting
+/etc/pacman.d/hooks/95-systemd-boot.hook	same	hash:b52966e1d193a222f0be51106462c01081813b572b2f51359e54739a2f61b0fe	local setting
+/etc/pacman.d/hooks/zzz-reboot-advice.hook	same	hash:b757bc1a9ebea5d95e62c104421db3ecc1836e614cf4bb4a4c79c0230c65ba7c	local setting
+/etc/pacman.d/mirrorlist	adapted	run:grep -q '^Server = https://' /etc/pacman.d/mirrorlist	written by reflector for the chosen countries
+/etc/pam.d/gdm-autologin	generated	absent	stale backup= entry of the package
+/etc/pam.d/gdm-fingerprint	generated	absent	stale backup= entry of the package
+/etc/pam.d/gdm-launch-environment	generated	absent	stale backup= entry of the package
+/etc/pam.d/gdm-password	generated	absent	stale backup= entry of the package
+/etc/pam.d/gdm-smartcard	generated	absent	stale backup= entry of the package
+/etc/passwd	adapted	run:grep -q '^tester:' /etc/passwd	the new user and the system users of the packages
+/etc/passwd-	generated	optional	backups written by shadow-utils
+/etc/printcap	generated	optional	cupsd, when it first runs
+/etc/resolv.conf	same	run:readlink -f /etc/resolv.conf | grep -qx /run/systemd/resolve/stub-resolv.conf	systemd-resolved
+/etc/shadow	adapted	present	created for the new machine: its users or its own keys
+/etc/shadow-	generated	optional	backups written by shadow-utils
+/etc/shells	generated	run:grep -qx /usr/bin/fish /etc/shells && grep -qx /usr/bin/git-shell /etc/shells	package entries
+/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf	generated	packaged	unmodified package file; listed only because the audit couldn't read it
+/etc/subgid	adapted	run:grep -q '^tester:' /etc/subgid	the new user and the system users of the packages
+/etc/subgid-	generated	optional	backups written by shadow-utils
+/etc/subuid	adapted	run:grep -q '^tester:' /etc/subuid	the new user and the system users of the packages
+/etc/subuid-	generated	optional	backups written by shadow-utils
+/etc/sudoers	adapted	present	created for the new machine: its users or its own keys
+/etc/sudoers.d/10-wheel	same	run:visudo -cqf /etc/sudoers.d/10-wheel && test "$(cat /etc/sudoers.d/10-wheel)" = '%wheel ALL=(ALL:ALL) ALL' && test $(stat -c %a /etc/sudoers.d/10-wheel) = 440	local setting (read with root in the audit)
+/etc/sysctl.d/99-network-optimization.conf	adapted	run:grep -qx 'net.ipv4.tcp_congestion_control = bbr' /etc/sysctl.d/99-network-optimization.conf && grep -qx 'net.core.default_qdisc = fq' /etc/sysctl.d/99-network-optimization.conf && grep -qx 'net.ipv4.tcp_slow_start_after_idle = 0' /etc/sysctl.d/99-network-optimization.conf && grep -qx 'net.ipv4.tcp_mtu_probing = 1' /etc/sysctl.d/99-network-optimization.conf && ! grep -q mem_max /etc/sysctl.d/99-network-optimization.conf	buffers by link speed; a virtio card reports none
+/etc/sysctl.d/99-sysrq.conf	same	hash:ffab98db9797d1694bb29382e3e2ec487ad6db9c7f5255dcd99c6bb99745de85	local setting
+/etc/sysctl.d/99-vm-tuning.conf	same	hash:8eb3871485731bc8f220e35f952b9bc10976ae012c41a0423a7e20c4c1db5dac	local setting
+/etc/systemd/journald.conf.d/00-journal-size.conf	same	hash:a813b2182d0ecb92bf5a0731f08f940297175fd08b7feac18948272bb3ff62c7	local setting
+/etc/systemd/network/10-eno1.link	adapted	absent	one file per physical wired card, named after it
+/etc/systemd/oomd.conf.d/10-oomd-defaults.conf	same	hash:e2cc4a8888e9b0772412c701519ef200bf7260b5dfefb99b8d3a5da7b6d910b2	local setting
+/etc/systemd/system.conf.d/10-timeout.conf	same	hash:0141a8d0fcea08d844401ddb4de78233d258dcfd8fed8e073ca8e619a12dcc38	local setting
+/etc/systemd/system/-.slice.d/10-oomd-root-slice-defaults.conf	same	hash:8f49ca826ab1f912c9f49f77cecd9dc640fd04fc77eb5a7791c7fe7a105c3185	local setting
+/etc/systemd/system/amdgpu-oc.service	adapted	absent	only with an RX 7800 XT, after asking
+/etc/systemd/system/amdgpu-oc.service.d/hardening.conf	adapted	absent	only with an RX 7800 XT, after asking
+/etc/systemd/system/autovt@.service	same	link:/usr/lib/systemd/system/kmsconvt@.service	kmscon on the text consoles
+/etc/systemd/system/bluetooth.service.d/override.conf	left out	absent	removed from this PC by the audit (C3); still in its inventory
+/etc/systemd/system/bluetooth.target.wants/bluetooth.service	same	run:test -L /etc/systemd/system/bluetooth.target.wants/bluetooth.service -a -e /etc/systemd/system/bluetooth.target.wants/bluetooth.service	enabled unit
+/etc/systemd/system/dbus-org.bluez.service	same	run:test -L /etc/systemd/system/dbus-org.bluez.service -a -e /etc/systemd/system/dbus-org.bluez.service	enabled unit
+/etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service	same	run:test -L /etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service -a -e /etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service	enabled unit
+/etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service	same	run:test -L /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service -a -e /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service	enabled unit
+/etc/systemd/system/dbus-org.freedesktop.oom1.service	same	run:test -L /etc/systemd/system/dbus-org.freedesktop.oom1.service -a -e /etc/systemd/system/dbus-org.freedesktop.oom1.service	enabled unit
+/etc/systemd/system/dbus-org.freedesktop.resolve1.service	same	run:test -L /etc/systemd/system/dbus-org.freedesktop.resolve1.service -a -e /etc/systemd/system/dbus-org.freedesktop.resolve1.service	enabled unit
+/etc/systemd/system/dbus-org.freedesktop.timesync1.service	same	run:test -L /etc/systemd/system/dbus-org.freedesktop.timesync1.service -a -e /etc/systemd/system/dbus-org.freedesktop.timesync1.service	enabled unit
+/etc/systemd/system/display-manager.service	same	run:test -L /etc/systemd/system/display-manager.service -a -e /etc/systemd/system/display-manager.service	enabled unit
+/etc/systemd/system/getty.target.wants/getty@tty1.service	same	run:test -L /etc/systemd/system/getty.target.wants/getty@tty1.service -a -e /etc/systemd/system/getty.target.wants/getty@tty1.service	enabled unit
+/etc/systemd/system/multi-user.target.wants/NetworkManager.service	same	run:test -L /etc/systemd/system/multi-user.target.wants/NetworkManager.service -a -e /etc/systemd/system/multi-user.target.wants/NetworkManager.service	enabled unit
+/etc/systemd/system/multi-user.target.wants/firewalld.service	same	run:test -L /etc/systemd/system/multi-user.target.wants/firewalld.service -a -e /etc/systemd/system/multi-user.target.wants/firewalld.service	enabled unit
+/etc/systemd/system/multi-user.target.wants/remote-fs.target	same	run:test -L /etc/systemd/system/multi-user.target.wants/remote-fs.target -a -e /etc/systemd/system/multi-user.target.wants/remote-fs.target	enabled unit
+/etc/systemd/system/multi-user.target.wants/systemd-oomd.service	same	run:test -L /etc/systemd/system/multi-user.target.wants/systemd-oomd.service -a -e /etc/systemd/system/multi-user.target.wants/systemd-oomd.service	enabled unit
+/etc/systemd/system/multi-user.target.wants/tuned.service	same	run:test -L /etc/systemd/system/multi-user.target.wants/tuned.service -a -e /etc/systemd/system/multi-user.target.wants/tuned.service	enabled unit
+/etc/systemd/system/sockets.target.wants/cups.socket	same	run:test -L /etc/systemd/system/sockets.target.wants/cups.socket -a -e /etc/systemd/system/sockets.target.wants/cups.socket	enabled unit
+/etc/systemd/system/sockets.target.wants/systemd-oomd.socket	same	run:test -L /etc/systemd/system/sockets.target.wants/systemd-oomd.socket -a -e /etc/systemd/system/sockets.target.wants/systemd-oomd.socket	enabled unit
+/etc/systemd/system/sockets.target.wants/systemd-resolved-monitor.socket	same	run:test -L /etc/systemd/system/sockets.target.wants/systemd-resolved-monitor.socket -a -e /etc/systemd/system/sockets.target.wants/systemd-resolved-monitor.socket	enabled unit
+/etc/systemd/system/sockets.target.wants/systemd-resolved-varlink.socket	same	run:test -L /etc/systemd/system/sockets.target.wants/systemd-resolved-varlink.socket -a -e /etc/systemd/system/sockets.target.wants/systemd-resolved-varlink.socket	enabled unit
+/etc/systemd/system/sockets.target.wants/systemd-userdbd.socket	same	run:test -L /etc/systemd/system/sockets.target.wants/systemd-userdbd.socket -a -e /etc/systemd/system/sockets.target.wants/systemd-userdbd.socket	enabled unit
+/etc/systemd/system/sysinit.target.wants/amdgpu-oc.service	adapted	absent	only with an RX 7800 XT, after asking
+/etc/systemd/system/sysinit.target.wants/systemd-resolved.service	same	run:test -L /etc/systemd/system/sysinit.target.wants/systemd-resolved.service -a -e /etc/systemd/system/sysinit.target.wants/systemd-resolved.service	enabled unit
+/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service	same	run:test -L /etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service -a -e /etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service	enabled unit
+/etc/systemd/system/timers.target.wants/btrfs-scrub@-.timer	same	run:test -L /etc/systemd/system/timers.target.wants/btrfs-scrub@-.timer -a -e /etc/systemd/system/timers.target.wants/btrfs-scrub@-.timer	enabled unit
+/etc/systemd/system/timers.target.wants/btrfs-scrub@mnt-Datos.timer	left out	absent	scrub timer of a disk that isn't part of the system
+/etc/systemd/system/timers.target.wants/fstrim.timer	same	run:test -L /etc/systemd/system/timers.target.wants/fstrim.timer -a -e /etc/systemd/system/timers.target.wants/fstrim.timer	enabled unit
+/etc/systemd/system/timers.target.wants/paccache.timer	same	run:test -L /etc/systemd/system/timers.target.wants/paccache.timer -a -e /etc/systemd/system/timers.target.wants/paccache.timer	enabled unit
+/etc/systemd/system/timers.target.wants/reflector.timer	same	run:test -L /etc/systemd/system/timers.target.wants/reflector.timer -a -e /etc/systemd/system/timers.target.wants/reflector.timer	enabled unit
+/etc/systemd/system/user@.service.d/10-oomd-user-service-defaults.conf	same	hash:40cc829290c620f755e6b7facde908f62822f1e62268edfa63b9aefb62050a57	local setting
+/etc/systemd/tpm2-pcr-private-key.pem	adapted	present	created for the new machine: its users or its own keys
+/etc/systemd/tpm2-pcr-public-key.pem	adapted	present	created for the new machine: its users or its own keys
+/etc/systemd/user.conf.d/10-timeout.conf	same	hash:0141a8d0fcea08d844401ddb4de78233d258dcfd8fed8e073ca8e619a12dcc38	local setting
+/etc/systemd/user/-.slice.d/10-oomd-memory-pressure.conf	same	hash:879c803fa2ae91daaefc3f1f22bf0b722df346c8ab16b1d73234ec80933399b8	local setting
+/etc/systemd/user/graphical-session-pre.target.wants/xdg-user-dirs.service	generated	run:test -L /etc/systemd/user/graphical-session-pre.target.wants/xdg-user-dirs.service -a -e /etc/systemd/user/graphical-session-pre.target.wants/xdg-user-dirs.service	enabled by its package
+/etc/systemd/user/pipewire-session-manager.service	generated	run:test -L /etc/systemd/user/pipewire-session-manager.service -a -e /etc/systemd/user/pipewire-session-manager.service	enabled by its package
+/etc/systemd/user/pipewire.service.wants/wireplumber.service	generated	run:test -L /etc/systemd/user/pipewire.service.wants/wireplumber.service -a -e /etc/systemd/user/pipewire.service.wants/wireplumber.service	enabled by its package
+/etc/systemd/user/sockets.target.wants/p11-kit-server.socket	generated	run:test -L /etc/systemd/user/sockets.target.wants/p11-kit-server.socket -a -e /etc/systemd/user/sockets.target.wants/p11-kit-server.socket	enabled by its package
+/etc/systemd/user/sockets.target.wants/pipewire-pulse.socket	generated	run:test -L /etc/systemd/user/sockets.target.wants/pipewire-pulse.socket -a -e /etc/systemd/user/sockets.target.wants/pipewire-pulse.socket	enabled by its package
+/etc/systemd/user/sockets.target.wants/pipewire.socket	generated	run:test -L /etc/systemd/user/sockets.target.wants/pipewire.socket -a -e /etc/systemd/user/sockets.target.wants/pipewire.socket	enabled by its package
+/etc/systemd/user/sockets.target.wants/speech-dispatcher.socket	generated	run:test -L /etc/systemd/user/sockets.target.wants/speech-dispatcher.socket -a -e /etc/systemd/user/sockets.target.wants/speech-dispatcher.socket	enabled by its package
+/etc/tuned/active_profile	same	hash:82e4dbe76a1c3eac500637965138b6b26d7950e4886143d29913f7cc18343d04	local setting
+/etc/tuned/ppd_base_profile	same	hash:82e4dbe76a1c3eac500637965138b6b26d7950e4886143d29913f7cc18343d04	local setting
+/etc/tuned/profile_mode	same	hash:cd60ed2fa8c947cb05cb57b23884dea9390e4b6aec0add666e69bf842fc68da0	local setting
+/etc/udev/hwdb.bin	generated	present	package hooks and systemd
+/etc/udev/rules.d/50-evo80.rules	same	hash:83221c530088fdcb0448c85ec9b9bd1c98af0ab97585450bdca40a114857df1f	local setting
+/etc/udev/rules.d/50-fractal.rules	same	hash:381109ab2f79082998b687d366e9549f403adb7f27d6182533b1503c2ee1ec7d	local setting
+/etc/udev/rules.d/60-ioschedulers.rules	same	hash:a9fd68511fb5f6b6c30519740606492f3a874fd2b4f1648c61a2382610574057	local setting
+/etc/udev/rules.d/70-keychron.rules	same	hash:22ff672ce0a68dcf92fd8ac4317aeb68cbed5dc9a777a255c91ae7fb4de21e4a	local setting
+/etc/vconsole.conf	same	hash:dbdf8d1c8cec3c39c2eea47936fdb2dc1bdcf6f43b9f594bbcaeed52744025ec	asked, with this PC's value as default
+/etc/xdg/reflector/reflector.conf	same	hash:b93ed2030a9c4894818453c0aecf841e0494a4253d057b51e3dd0c53231989c2	asked, with this PC's value as default
+/etc/xml/catalog	generated	present	package hooks and systemd
+/etc/systemd/system/httpd.service.d	left out	absent	empty leftover directory of this PC
+/etc/kernel/cmdline	same	absent	it would override /etc/cmdline.d
+/efi/loader/loader.conf	same	run:test "$(grep -v '^#' /efi/loader/loader.conf | tr -s ' ' | sort | paste -sd,)" = 'console-mode max,default @saved,editor no,timeout 0'	local setting (read with root)
+/usr/local/bin/pacman-reboot-advice	same	hash:72ffa3c60d848666dc4befd81c414eead0ec04f0bec1f47bdc924180b3fb77fb	copied from this PC
+/usr/local/bin/amdgpu-oc	adapted	absent	only with an RX 7800 XT, after asking
+/usr/local/bin/arch-install-finish	adapted	run:test -x /usr/local/bin/arch-install-finish	second stage of the installer
+unit:avahi-daemon.service	same	run:! systemctl is-enabled -q avahi-daemon.service	deliberately disabled
+unit:systemd-boot-update.service	same	run:! systemctl is-enabled -q systemd-boot-update.service	deliberately disabled: the pacman hook runs it
+unit:podman.socket	same	run:! systemctl is-enabled -q podman.socket	deliberately disabled: rootless podman
+unit:sshd.service	same	run:! systemctl is-enabled -q sshd.service	deliberately disabled
+unit:NetworkManager-wait-online.service	same	run:! systemctl is-enabled -q NetworkManager-wait-online.service	deliberately disabled
+unit:fwupd-refresh.timer	same	run:! systemctl is-enabled -q fwupd-refresh.timer	deliberately disabled
+luks:flags	same	run:flags=$(cryptsetup luksDump "$luks_device" | grep '^Flags:'); for f in allow-discards no-read-workqueue no-write-workqueue; do [[ $flags == *$f* ]] || exit 1; done	persistent flags in the header
+luks:kdf	same	run:cryptsetup luksDump --dump-json-metadata "$luks_device" | jq -e '[.keyslots[] | select(.kdf.type == "argon2id")] | length == 1'	the passphrase slot; the TPM2 slot uses pbkdf2
+luks:sector	same	run:cryptsetup luksDump --dump-json-metadata "$luks_device" | jq -e '.segments["0"].sector_size == 4096'	4 KiB sectors
+luks:tpm2	same	run:cryptsetup luksDump --dump-json-metadata "$luks_device" | jq -e '[.tokens[] | select(.type == "systemd-tpm2")] | length == 1 and .[0]["tpm2-pin"] and .[0]["tpm2-pcrs"] == [7] and .[0]["tpm2_pubkey_pcrs"] == [11]'	PIN, PCR 7 and signed PCR 11 policy
+btrfs:subvolumes	same	run:test "$(btrfs subvolume list / | awk '{print $NF}' | grep '^@[^/]*$' | sort | paste -sd,)" = '@,@cache,@home,@homeSnapshots,@log,@snapshots,@swap'	same layout
+swap:size	adapted	run:test "$(stat -c %s /swap/swapfile)" = 3221225472	half the RAM of the VM
+swap:zswap	same	run:grep -qx Y /sys/module/zswap/parameters/enabled	kernel default
+sbctl:database	same	run:test "$(sbctl list-files --json | jq -r '.[].file' | sort | paste -sd' ')" = '/efi/EFI/BOOT/BOOTX64.EFI /efi/EFI/Linux/arch-linux-lts.efi /efi/EFI/Linux/arch-linux-zen.efi /efi/EFI/systemd/systemd-bootx64.efi /usr/lib/fwupd/efi/fwupdx64.efi'	files signed again after every update
+systemd:private-files	same	run:test "$(find /etc/systemd -maxdepth 1 -type f ! -perm /077 | wc -l)" = 1	the signing key of the PCR policy is readable by root only
+user:shell	same	run:getent passwd tester | grep -q ':/bin/bash$'	bash starts fish from the user's own configuration
+user:groups	same	run:test "$(id -nG tester)" = 'tester wheel'	only wheel
+package:cine	left out	absent	built locally
+package:hylki	left out	absent	built locally
+package:netbird-bin	left out	absent	from the AUR

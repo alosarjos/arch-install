@@ -1,0 +1,8 @@
+# One container per VM: QEMU, swtpm, the HTTP server and the harness all run inside it.
+FROM docker.io/library/archlinux:latest
+RUN pacman -Syu --noconfirm --needed \
+        qemu-system-x86 qemu-hw-display-virtio-vga qemu-img edk2-ovmf swtpm \
+        virt-firmware python-pexpect shellcheck curl libisoburn \
+    && pacman -Scc --noconfirm
+# Keep __pycache__ out of the mounted repo.
+ENV PYTHONDONTWRITEBYTECODE=1
