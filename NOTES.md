@@ -1,62 +1,63 @@
 # arch-install — `curl | bash` Arch installer that reproduces the system setup of the author’s PC
 
 ## Current state (2026-12-23)
-- **Paused by the user, unfinished.** `install.sh` is complete as a first version, but no installation has reached
-  its end yet: don't use it on a real machine.
-- The plan (requirements, constraints, pass criteria, order of the final report) is in `data/plan.md`: read it first.
-- Nothing is running. All VMs and containers were stopped; the interrupted installations start over (packages are
-  cached in `build/pkgcache`, so a run is much faster than the first one).
-- Own git repo, branch `main`, no remote. `build/` (ISO, package cache, VM disks) and `data/` are gitignored; `data/` is
-  needed by the tests (`host-explicit.txt`, `inventory.txt`).
+- **Finished and tested in VMs; never run on real hardware.** `install.sh` is one self-contained file. The user uploads it
+  to a public URL and runs `curl -fsSL <url>/install.sh | bash` from the Arch ISO, booted in UEFI mode.
+- Own git repo, branch `main`, no remote. `build/` (ISO and package cache, 4.4 GB, only to repeat the tests) and `data/` are
+  gitignored. `data/` is needed by the tests (`host-explicit.txt`, `inventory.txt`) and holds the original plan (`plan.md`).
+- Final run of every check, on the committed `install.sh`:
 
-| Check | State |
+| Check | Result |
 |---|---|
-| `shellcheck` on `install.sh`, the 3 embedded scripts and `tests/*.sh` | pass before the `--align-end` fix; repeat |
-| `tests/static.sh identifiers` (this PC's names, UUIDs, MAC…) | none found; repeat at the end |
-| `tests/detect.sh --host` (this PC + 10 fake machines) | 63 checks, 0 failures |
-| Files written by `install.sh` against the live `/etc` | equal, except the expected UUIDs, `/mnt/Datos` and ring size `max` |
-| Package selection against `pacman -Qqe` | equal, except `cine`, `hylki`, `netbird-bin` |
-| `tests/smoke.py` (VM harness) | pass |
-| Scenario C | wrong disk name and Ctrl+C at 4 questions pass; second checksum and truncated downloads not reached |
-| Scenarios A and B | stopped while installing the packages; no error up to there |
-| `a-boot`, `a-finish`, settings comparison, first boot of B | never run |
-| Review by `reviewer` (opus/medium) | not done |
+| `a-install` + `a-boot` (NVMe, TPM2, Setup Mode, all groups) | 0 failures: Secure Boot on, TPM2 + PIN, key pinned, LTS boots |
+| Settings of VM A against `tests/expected.tsv`, both directions | 208 rows of 208, 0 failures |
+| `a-finish` (another board that keeps old KEK/db, new TPM) | 0 failures |
+| `b-install` + `b-boot` (virtio, no TPM, French, German keymap, second disk) | 0 failures |
+| `c` (4 wrong names, Ctrl+C at 4 questions, 13 truncated downloads) | 0 failures, disk checksum unchanged |
+| `tests/detect.sh --host` (this PC, 10 fake machines, answers) | 95 checks, 0 failures |
+| `shellcheck`, `tests/static.sh identifiers` | clean, none found |
 
 ## Layout
 - `install.sh` — the installer, with `amdgpu-oc`, `pacman-reboot-advice` and `arch-install-finish` embedded.
 - `tests/vm.py`, `serve.py`, `smoke.py`, `Containerfile` — QEMU/OVMF/swtpm harness in a rootless container.
-- `tests/scenarios.py` — `a-install`, then `a-boot` and `a-finish` (both from copies of its disk), `b`, `c`.
+- `tests/scenarios.py` — the scenarios; `a-boot`/`a-finish` and `b-boot` start from what their `-install` leaves in `build/state`.
 - `tests/expected.tsv` + `check-settings.sh` — one row per setting of this PC with its outcome; run by `a-boot` in the VM.
 - `tests/detect.sh`, `static.sh`, `scripts/inventory.sh` — host-side checks.
 
-Commands (`podman` must be the only command of the call, or the sandbox breaks it):
+Commands (`podman` must be the only command of the call, or the sandbox breaks it). A, B and C can run at once (13 GB of RAM):
 ```
+podman build -t arch-install-vm tests
 podman run --rm --name arch-install-a --device /dev/kvm -v .:/work localhost/arch-install-vm python /work/tests/scenarios.py a-install
-podman start ai-query
-podman exec ai-query shellcheck /work/install.sh
+podman run --rm -v .:/work localhost/arch-install-vm shellcheck /work/install.sh
+bash tests/detect.sh --host ; bash tests/static.sh identifiers ; bash tests/static.sh extract DIR
 ```
-Progress: `build/vm/<name>/console.log`. A, B and C fit in RAM together (6 + 4 + 3 GB).
+Progress: `build/vm/<name>/console.log`.
 
 ## Changes applied (and how to revert)
-- Nothing on the host outside this directory. Podman objects created here, to delete at the end:
-  `podman rm ai-query`, `podman rmi localhost/ai-query localhost/arch-install-vm`. Other containers and images aren't ours.
+- Nothing on the host outside this directory. The podman container and images made for the tests were deleted.
 
 ## Findings
-- `sgdisk --new=2:0:0` leaves an end that isn't a multiple of 4 KiB, and `cryptsetup --sector-size 4096` then refuses
-  the partition ("Device size is not aligned"). Fixed with `--align-end`; checked with three disk sizes, and A and B got past it.
+- `sgdisk --new=2:0:0` can leave an end that isn't a multiple of 4 KiB, and `cryptsetup --sector-size 4096` refuses it: `--align-end`.
+- `sbctl enroll-keys -f` fails if the firmware has no `dbDefault`/`KEKDefault`, and any enrolment fails while old KEK/db
+  variables are immutable: `enroll_keys` passes `-f` only when they exist and runs `chattr -i` first.
+- `sbctl sign -s` doesn't record a file that is already signed, and the mkinitcpio hook signs without `-s`: placeholders are
+  signed before the UKIs exist, so that `rotate-keys` and `sign-all` know them. `sbctl verify` exits 0 with unsigned files.
+- Plymouth reads keys through `XKBLAYOUT`, not the console keymap: only keymaps of `kbd-model-map` whose keys match are
+  accepted, `us` goes first for non-Latin layouts, and ``^ ` ~ ' " # \ |`` are refused in the passphrase.
+- `systemctl enable NetworkManager` also enables `NetworkManager-wait-online` (disabled here on purpose).
+- The `volume-key` record exists in `/run/log/systemd/tpm2-measure.log` after a passphrase boot too, so one run of
+  `arch-install-finish` enrolls the TPM2 and pins the key.
 - OVMF deletes the NVRAM entry of the installed system if QEMU gets a `bootindex`, so the harness uses `BootNext`.
-- The secrets hook blocks commands that name key files; the table generator (`build/q/make-expected.sh`) takes those
-  paths from the inventory and only checks that they exist.
-- To report at the end: this PC has no video player without `cine` (left out); kmscon 11 will ignore `kmscon.conf`;
-  the `-.slice.d` drop-in is a workaround for systemd#43174; the login shell is bash, not fish as etc-audit says.
+- About this PC, not changed: no video player without `cine` (left out of the installer); kmscon 11 will ignore
+  `kmscon.conf`; the `-.slice.d` drop-in works around systemd#43174; `/etc/udev/hwdb.bin` and the empty `/etc/xml/catalog`
+  are leftovers. `system/etc-audit` is wrong in two points: the login shell is bash, not fish, and
+  `10-nerd-font-symbols.conf` was linked by hand, not by a pacman hook.
 
 ## Tried / discarded
 - `systemctl enable autovt@.service` — it also adds a `getty.target.wants` link that this PC doesn't have; `ln -s` instead.
+- `virt-fw-vars --enroll-generate … --delete PK` in one call — it deletes first, so the PK stays; two calls.
 
 ## Open issues / next steps
-- [ ] Run `a-install`, `b` and `c` in parallel; fix what fails; then `a-boot` and `a-finish` in parallel.
-- [ ] Watch in the first boots: Plymouth prompt timing (`unlock()` in `scenarios.py`), `bootctl` creating the boot entry
-      from the chroot, `sbctl enroll-keys` with OVMF, exit code of `sbctl verify`, format of `tpm2-measure.log`, delay without a TPM.
-- [ ] Give paths that only the VM has a row in `tests/expected.tsv`, with the reason.
-- [ ] `reviewer` pass on `install.sh`, fix, and a full final run of every check through `verifier`.
-- [ ] Clean up the podman objects and `build/`, update these notes, commit, final report in the order set by the plan.
+- [ ] First run on real hardware. Not covered by the VMs: vendor firmware (Setup Mode, option ROMs, boot entries), a real
+      TPM, `amdgpu-oc` on a card, Wi-Fi, laptops, Intel and NVIDIA (only their detection is tested, with fake data), and
+      typing at the boot prompt with keymaps other than `es` and `de-latin1` (compared key by key, not typed).
