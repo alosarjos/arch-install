@@ -1,9 +1,11 @@
 # arch-install — `curl | bash` Arch installer that reproduces the system setup of the author’s PC
 
 ## Current state (2026-12-24)
-- **Finished and tested in VMs; never run on real hardware.** `install.sh` is one self-contained file. The user uploads it
-  to a public URL and runs `curl -fsSL <url>/install.sh | bash` from the Arch ISO, booted in UEFI mode.
-- Own git repo, branch `main`, no remote. `build/` (ISO and package cache, 4.4 GB, only to repeat the tests) and `data/` are
+- **Finished and tested in VMs; never run on real hardware.** `install.sh` is one self-contained file. Run it from the
+  Arch ISO, booted in UEFI mode:
+  `curl -fsSL https://raw.githubusercontent.com/alosarjos/arch-install/main/install.sh | bash`
+- **Public repo** (remote `origin` on GitHub, branch `main`): no host names, local paths, addresses or IDs of the
+  original PC in any file, these notes included. `build/` (ISO and package cache, 4.4 GB, only to repeat the tests) and `data/` are
   gitignored. `data/` is needed by the tests (`host-explicit.txt`, `inventory.txt`) and holds the original plan (`plan.md`).
 - Last results. `showtime` (GNOME's video player, not on this PC) was added after the full run: A, B and the static checks
   were repeated with it; `a-finish` and `c` were not, as only the package list changed:
