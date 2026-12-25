@@ -52,8 +52,7 @@ Progress: `build/vm/<name>/console.log`.
   `arch-install-finish` enrolls the TPM2 and pins the key.
 - OVMF deletes the NVRAM entry of the installed system if QEMU gets a `bootindex`, so the harness uses `BootNext`.
 - About this PC, not changed: `cine` is its only video player (the installer has `showtime` instead); kmscon 11 will ignore
-  `kmscon.conf`; the `-.slice.d` drop-in works around systemd#43174; `/etc/udev/hwdb.bin` and the empty `/etc/xml/catalog`
-  are leftovers. `system/etc-audit` is wrong in two points: the login shell is bash, not fish, and
+  `kmscon.conf`; the `-.slice.d` drop-in works around systemd#43174. `system/etc-audit` is wrong in two points: the login shell is bash, not fish, and
   `10-nerd-font-symbols.conf` was linked by hand, not by a pacman hook.
 
 ## Tried / discarded
