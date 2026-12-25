@@ -5,8 +5,8 @@
   Arch ISO, booted in UEFI mode:
   `curl -fsSL https://raw.githubusercontent.com/alosarjos/arch-install/main/install.sh | bash`
 - **Public repo** (remote `origin` on GitHub, branch `main`): no host names, local paths, addresses or IDs of the
-  original PC in any file, these notes included. `build/` (ISO and package cache, 4.4 GB, only to repeat the tests) and `data/` are
-  gitignored. `data/` is needed by the tests (`host-explicit.txt`, `inventory.txt`) and holds the original plan (`plan.md`).
+  original PC in any file, these notes included. `build/` (ISO and package cache; the tests
+  download them again, 4.4 GB) and `data/` are gitignored. `data/` is needed by the tests (`host-explicit.txt`, `inventory.txt`) and holds the original plan (`plan.md`).
 - Last results. `showtime` (GNOME's video player, not on this PC) was added after the full run: A, B and the static checks
   were repeated with it; `a-finish` and `c` were not, as only the package list changed:
 
